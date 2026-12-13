@@ -29,6 +29,13 @@ jobs:
         run: cargo +1.100.1 deny --locked --workspace --all-features --config deny.toml check advisories licenses sources
       - name: Install nextest
         run: cargo install cargo-nextest --version "$CARGO_NEXTEST_VERSION" --locked
+      - name: Setup Buf for script tests
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        with:
+          version: "1.76.0"
+          checksum: a5207dc47826c273d84ce310b803e802c44d5de7d00e999ab3f240905696a0b8
+          github_token: ${{ github.token }}
+          setup_only: true
       - name: Verify reader workspace
         run: python3 scripts/check_workspace.py
       # The immutable release policy verifies this command independently of the

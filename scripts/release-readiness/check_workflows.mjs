@@ -39,6 +39,9 @@ export function checkWorkflows(context, requestSchema) {
       { job: "rust", name: "Verify reader workspace", run: "python3 scripts/check_workspace.py" },
       { job: "native-batch", name: "Verify C, Swift and Kotlin aggregate bindings", run: "python3 scripts/check_native_batch.py --profile release" },
     ],
+    usesSteps: [
+      { job: "rust", name: "Setup Buf for script tests", action: "bufbuild/buf-action" },
+    ],
   });
   context.assertWorkflowPolicy({
     path: POLICY_WORKFLOW,
