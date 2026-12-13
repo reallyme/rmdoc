@@ -10,7 +10,7 @@ import re
 import subprocess
 import tempfile
 import tomllib
-from load_release_stack_tools import REVISION, ToolError, shared_tools
+from load_release_stack_tools import CRYPTO_VERSION, REVISION, ToolError, shared_tools
 
 MAX_METADATA_BYTES = 32 * 1024 * 1024
 PROFILE = {"lto": True, "codegen-units": 1, "panic": "unwind", "overflow-checks": True}
@@ -34,7 +34,7 @@ def selected_packages(metadata: dict) -> dict:
         package = packages[0]
         selected[name] = (package, nodes[package["id"]]["features"])
         if name.startswith("reallyme-crypto"):
-            require(package["version"] == "0.5.3", "RELEASE_STACK_PACKAGE_UNQUALIFIED")
+            require(package["version"] == CRYPTO_VERSION, "RELEASE_STACK_PACKAGE_UNQUALIFIED")
             provenance = Path(package["manifest_path"]).parent / ".cargo_vcs_info.json"
             require(json.loads(provenance.read_text())["git"]["sha1"] == REVISION,
                     "RELEASE_STACK_PROVENANCE_CHANGED")
