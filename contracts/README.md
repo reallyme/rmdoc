@@ -7,6 +7,10 @@ generated with Buf and ReallyMe Buffa. ISO documents, session frames and radio
 payloads keep the CBOR and COSE encodings defined by ISO/IEC 18013-5 and are
 handled inside the Rust core.
 
+The [ReallyMe engineering philosophy](https://github.com/reallyme/.github/blob/main/ENGINEERING_PHILOSOPHY.md)
+and [architecture](https://github.com/reallyme/.github/blob/main/ARCHITECTURE.md)
+describe the shared Protobuf contract conventions.
+
 ## Schemas
 
 | Schema | Defines |
