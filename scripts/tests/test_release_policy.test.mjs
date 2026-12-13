@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { publishOrder, verifyArchive } from "../publish_crates_in_order.mjs";
+import { publishWithRetries } from "../retry_crates_publish.mjs";
 import { BATCH_SCHEMA, DEPLOYMENT_SCHEMA, REQUEST_SCHEMA, TRANSPORT_SCHEMA, NATIVE_LAYOUT_SCHEMA, checkShape } from "../release-readiness/check_shape.mjs";
 import { checkSources } from "../release-readiness/check_sources.mjs";
 
@@ -92,6 +93,52 @@ test("release ordering rejects stale versions, unavailable providers, and depend
   assert.throws(() => publishOrder(metadata, "0.2.0"), /Unexpected release metadata/);
   metadata.workspace_members = ["core"];
   assert.throws(() => publishOrder(metadata, "0.1.0"), /Invalid intra-workspace dependency/);
+});
+
+test("crate publication waits past the crates.io retry timestamp before resuming", async () => {
+  const delays = [];
+  const results = [
+    { status: 1, stderr: "status 429 Too Many Requests: Please try again after Sun, 13 Dec 2026 12:22:39 GMT." },
+    { status: 0 },
+  ];
+  const status = await publishWithRetries({
+    publish: () => results.shift(),
+    sleep: async (delay) => delays.push(delay),
+    now: () => Date.UTC(2026, 11, 13, 12, 20),
+  });
+  assert.equal(status, 0);
+  assert.deepEqual(delays, [169_000]);
+  assert.equal(results.length, 0);
+});
+
+test("duplicate uploads are rechecked and checksum mismatches halt publication", async () => {
+  const delays = [];
+  const results = [
+    { status: 1, stderr: "status 400 Bad Request: this crate version is already uploaded" },
+    { status: 1, stderr: "Registry checksum differs for reallyme-mdoc-reader" },
+  ];
+  const status = await publishWithRetries({
+    publish: () => results.shift(),
+    sleep: async (delay) => delays.push(delay),
+  });
+  assert.equal(status, 1);
+  assert.deepEqual(delays, [15_000]);
+  assert.equal(results.length, 0);
+});
+
+test("untimed crates.io rate limits use the default wait and a bounded number of attempts", async () => {
+  let attempts = 0;
+  const delays = [];
+  const status = await publishWithRetries({
+    publish: () => {
+      attempts += 1;
+      return { status: 101, stderr: "HTTP 429 Too Many Requests" };
+    },
+    sleep: async (delay) => delays.push(delay),
+  });
+  assert.equal(status, 101);
+  assert.equal(attempts, 12);
+  assert.deepEqual(delays, Array(11).fill(60_000));
 });
 
 test("crate archive validation rejects Android and Swift test directories", (t) => {

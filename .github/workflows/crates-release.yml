@@ -100,6 +100,18 @@ jobs:
         with:
           ref: ${{ inputs.source_sha }}
           fetch-depth: 0
+          path: release-source
+          persist-credentials: false
+
+      # The retry driver follows the workflow revision so an earlier verified
+      # source can be resumed with the same staged archive checksums.
+      - name: Checkout publish retry driver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-driver
+          sparse-checkout: scripts/retry_crates_publish.mjs
+          sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - name: Install Rust toolchain
@@ -120,12 +132,13 @@ jobs:
           path: ${{ runner.temp }}/release-package
 
       - name: Publish crates in reviewed dependency order
+        working-directory: release-source
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
           RELEASE_VERSION: ${{ inputs.version }}
           CRATE_ARCHIVE_DIR: ${{ runner.temp }}/release-package
           SOURCE_SHA: ${{ inputs.source_sha }}
-        run: node scripts/publish_crates_in_order.mjs publish
+        run: node ../release-driver/scripts/retry_crates_publish.mjs
 
   finalize:
     name: Tag and create GitHub release
