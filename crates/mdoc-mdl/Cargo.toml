@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-mdl"
+version = "0.1.0"
+description = "ISO mobile driving licence (mDL) attributes, driving privileges and reader policy for AAMVA, US REAL ID and European profiles."
+keywords = ["mdoc", "mdl", "aamva", "real-id", "driving-licence"]
+categories = ["authentication"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = ["/src/**/*.rs", "/Cargo.toml", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[lib]
+name = "mdoc_mdl"
+
+[features]
+default = []
+native = ["dep:mdoc-crypto", "dep:mdoc-trust", "dep:ssi-mdoc", "dep:mdoc-verifier", "mdoc-verifier/native", "ssi-mdoc/native", "ssi-status/native", "dep:ssi-trust", "dep:ssi-revocation", "dep:ssi-x509", "dep:cose"]
+wasm = ["dep:mdoc-crypto", "dep:mdoc-trust", "dep:ssi-mdoc", "dep:mdoc-verifier", "mdoc-verifier/wasm", "ssi-mdoc/wasm", "ssi-status/wasm", "dep:ssi-trust", "dep:ssi-revocation", "dep:ssi-x509", "dep:cose"]
+
+[dependencies]
+rmdoc-proto.workspace = true
+mdoc-crypto = { workspace = true, optional = true }
+mdoc-core.workspace = true
+mdoc-trust = { workspace = true, optional = true }
+mdoc-verifier = { package = "reallyme-mdoc-reader-verifier", version = "^0.1.0", path = "../mdoc-verifier", optional = true }
+ssi-mdoc = { workspace = true, optional = true }
+ssi-status = { workspace = true, optional = true }
+ssi-trust = { workspace = true, optional = true }
+ssi-revocation = { workspace = true, optional = true }
+ssi-x509 = { workspace = true, optional = true }
+cose = { workspace = true, optional = true }
+buffa.workspace = true
+codec-cbor.workspace = true
+time.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+crypto-p384.workspace = true
+crypto-p521.workspace = true
+ssi-trust.workspace = true
+ssi-revocation.workspace = true
+ssi-x509.workspace = true
+crypto-p256.workspace = true
+cose.workspace = true
+static_assertions.workspace = true
+hex-literal.workspace = true
+
+[[test]]
+name = "issuer_certificate_tests"
+path = "tests/test_issuer_certificate_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_authentication_tests"
+path = "tests/test_profile_authentication_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_driving_tests"
+path = "tests/test_profile_driving_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_context_tests"
+path = "tests/test_profile_context_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_boundary_tests"
+path = "tests/test_profile_boundary_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_entitlement_tests"
+path = "tests/test_profile_entitlement_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_regional_rules_tests"
+path = "tests/test_profile_regional_rules_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_rule_order_tests"
+path = "tests/test_profile_rule_order_tests.rs"
+required-features = ["native"]
+
+[lints]
+workspace = true
+
+[[test]]
+name = "real_id_tests"
+path = "tests/test_real_id_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_age_binding_tests"
+path = "tests/test_profile_age_binding_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "profile_issuer_suites"
+path = "tests/test_profile_issuer_suites.rs"
+required-features = ["native"]
+
+[[test]]
+name = "session_age_tests"
+path = "tests/test_session_age_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "batch_acceptance_tests"
+path = "tests/test_batch_acceptance_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "batch_routes_tests"
+path = "tests/test_batch_routes_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "batch_resource_tests"
+path = "tests/test_batch_resource_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "batch_encrypted_tests"
+path = "tests/test_batch_encrypted_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "deployment_trust"
+path = "tests/test_deployment_trust.rs"
+required-features = ["native"]
+
+[[test]]
+name = "deployment_status"
+path = "tests/test_deployment_status.rs"
+required-features = ["native"]
+
+[[test]]
+name = "deployment_rules"
+path = "tests/test_deployment_rules.rs"
+required-features = ["native"]
+
+[[test]]
+name = "deployment_certificate_status"
+path = "tests/test_deployment_certificate_status.rs"
+required-features = ["native"]

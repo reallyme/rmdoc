@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kotlin": {
+    "version": "2.5.0",
+    "url": "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip",
+    "sha256": "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
+  },
+  "ktlint": {
+    "version": "2.0.0",
+    "url": "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint",
+    "sha256": "863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5"
+  },
+  "swift_language_version": "6"
+}

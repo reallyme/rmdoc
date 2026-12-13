@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-ffi"
+version = "0.1.0"
+description = "Native Protobuf entry points for the ReallyMe mdoc reader, with C, Swift and Kotlin bindings."
+keywords = ["mdoc", "mdl", "ffi", "swift", "kotlin"]
+categories = ["api-bindings"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = [
+  "/src/**",
+  "/include/**",
+  "/bindings/android/ReaderRequestEncoder.kt",
+  "/bindings/android/consumer-rules.pro",
+  "/bindings/swift/ReaderRequestEncoder.swift",
+  "/bindings/swift/ReaderVerifier.swift",
+  "/bindings/swift/VerifyBatch.swift",
+  "/Cargo.toml",
+  "/LICENSE-MIT",
+  "/LICENSE-APACHE",
+  "/NOTICE",
+]
+
+[lib]
+name = "reallyme_mdoc_reader_ffi"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[features]
+default = []
+jni = ["dep:jni"]
+native-transport = ["dep:mdoc-core", "dep:mdoc-crypto", "dep:mdoc-proximity"]
+native-batch = ["native-verification", "mdoc-reader/mdl", "dep:mdoc-mdl"]
+native-verification = ["native-transport", "dep:mdoc-reader", "dep:mdoc-trust", "dep:ssi-trust"]
+
+[dependencies]
+jni = { version = "^0.22.4", default-features = false, optional = true }
+mdoc-mdl = { package = "reallyme-mdoc-reader-mdl", version = "^0.1.0", path = "../mdoc-mdl", optional = true }
+mdoc-core = { workspace = true, optional = true }
+mdoc-crypto = { workspace = true, features = ["native"], optional = true }
+mdoc-proximity = { package = "reallyme-mdoc-reader-proximity", version = "^0.1.0", path = "../mdoc-proximity", optional = true }
+mdoc-reader = { package = "reallyme-mdoc-reader", version = "^0.1.0", path = "../mdoc-reader", features = ["native", "sdk"], optional = true }
+mdoc-trust = { workspace = true, optional = true }
+rmdoc-proto-codec = { package = "reallyme-mdoc-reader-proto-codec", version = "^0.1.0", path = "../proto-codec" }
+ssi-trust = { workspace = true, optional = true }
+thiserror.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+mdoc-verifier = { package = "reallyme-mdoc-reader-verifier", version = "^0.1.0", path = "../mdoc-verifier" }
+buffa.workspace = true
+codec-cbor.workspace = true
+cose.workspace = true
+ssi-mdoc = { workspace = true, features = ["native"] }
+ssi-revocation.workspace = true
+ssi-x509.workspace = true
+time.workspace = true
+hex-literal.workspace = true
+static_assertions.workspace = true

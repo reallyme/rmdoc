@@ -1,0 +1,113 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-proximity"
+version = "0.1.0"
+description = "ISO/IEC 18013-5 mdoc proximity sessions and reader-side BLE and NFC transport parameters."
+keywords = ["mdoc", "iso-18013-5", "ble", "nfc", "session"]
+categories = ["authentication", "encoding"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+autotests = false
+include = ["/src/**/*.rs", "/Cargo.toml", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[lib]
+name = "mdoc_proximity"
+
+[features]
+default = []
+native = ["mdoc-crypto/native", "mdoc-trust/native", "dep:cose", "cose/native", "dep:cose-proto"]
+wasm = ["mdoc-crypto/wasm", "mdoc-trust/wasm", "dep:cose", "cose/wasm", "dep:cose-proto"]
+
+[dependencies]
+cose = { workspace = true, optional = true }
+cose-proto = { workspace = true, optional = true }
+mdoc-trust = { workspace = true, optional = true }
+mdoc-core.workspace = true
+mdoc-crypto.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+secrecy.workspace = true
+codec-cbor.workspace = true
+
+[dev-dependencies]
+codec-cbor.workspace = true
+crypto-p256 = { workspace = true, features = ["native"] }
+crypto-p384 = { workspace = true, features = ["native"] }
+crypto-p521 = { workspace = true, features = ["native"] }
+ssi-revocation.workspace = true
+ssi-trust.workspace = true
+ssi-x509.workspace = true
+time.workspace = true
+hex-literal.workspace = true
+static_assertions.workspace = true
+
+[[test]]
+name = "cipher_tests"
+path = "tests/test_cipher_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "provider_failure_tests"
+path = "tests/test_provider_failure_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "session_tests"
+path = "tests/test_session_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "session_failure_tests"
+path = "tests/test_session_failure_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "nfc_tests"
+path = "tests/test_nfc_tests.rs"
+
+[[test]]
+name = "ble_tests"
+path = "tests/test_ble_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "transport_plan_tests"
+path = "tests/test_transport_plan_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "transport_factory_tests"
+path = "tests/test_transport_factory_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "response_tests"
+path = "tests/test_response_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "response_failure_tests"
+path = "tests/test_response_failure_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "closing_control_tests"
+path = "tests/test_closing_control_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "reader_authentication_exchange"
+path = "tests/test_reader_authentication_exchange.rs"
+required-features = ["native"]
+
+[[test]]
+name = "acquired_transport_tests"
+path = "tests/test_acquired_transport_tests.rs"
+
+[lints]
+workspace = true

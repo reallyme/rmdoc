@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-crypto"
+version = "0.1.0"
+description = "Cryptographic provider adapters for mdoc readers, including COSE, digests and key agreement."
+keywords = ["mdoc", "cose", "cryptography", "key-agreement"]
+categories = ["cryptography"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = ["/src/**/*.rs", "/Cargo.toml", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[lib]
+name = "mdoc_crypto"
+
+[features]
+default = []
+native = [
+    "dep:crypto-sha2", "crypto-sha2/native",
+    "dep:crypto-sha256", "crypto-sha256/native", "dep:crypto-constant-time",
+    "dep:cose", "cose/native", "dep:crypto-hpke",
+    "dep:crypto-aes256-gcm", "crypto-aes256-gcm/native",
+    "dep:crypto-hkdf", "crypto-hkdf/native",
+    "dep:crypto-p256", "crypto-p256/native", "dep:crypto-agreement", "crypto-agreement/native",
+    "dep:crypto-csprng", "crypto-csprng/native", "dep:crypto-core",
+]
+wasm = [
+    "dep:crypto-sha2", "crypto-sha2/wasm",
+    "dep:crypto-sha256", "crypto-sha256/wasm", "dep:crypto-constant-time",
+    "dep:cose", "cose/wasm", "dep:crypto-hpke",
+    "dep:crypto-aes256-gcm", "crypto-aes256-gcm/wasm",
+    "dep:crypto-hkdf", "crypto-hkdf/wasm",
+    "dep:crypto-p256", "crypto-p256/wasm", "dep:crypto-agreement", "crypto-agreement/wasm",
+    "dep:crypto-csprng", "crypto-csprng/wasm", "dep:crypto-core",
+]
+
+[dependencies]
+crypto-sha2 = { workspace = true, optional = true }
+crypto-sha256 = { workspace = true, optional = true }
+crypto-constant-time = { workspace = true, optional = true }
+cose = { workspace = true, optional = true }
+crypto-aes256-gcm = { workspace = true, optional = true }
+crypto-hkdf = { workspace = true, optional = true }
+crypto-hpke = { workspace = true, optional = true }
+crypto-p256 = { workspace = true, optional = true }
+crypto-agreement = { workspace = true, optional = true }
+crypto-csprng = { workspace = true, optional = true }
+crypto-core = { workspace = true, optional = true }
+mdoc-core.workspace = true
+secrecy.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+codec-cbor.workspace = true
+crypto-p384 = { workspace = true, features = ["native"] }
+hex-literal.workspace = true
+proptest.workspace = true
+static_assertions.workspace = true
+
+[[test]]
+name = "provider_tests"
+path = "tests/test_provider_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "agreement_tests"
+path = "tests/test_agreement_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "mac0_tests"
+path = "tests/test_mac0_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "digest_tests"
+path = "tests/test_digest_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "issuer_item_digest_tests"
+path = "tests/test_issuer_item_digest_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "device_namespaces_mac_tests"
+path = "tests/test_device_namespaces_mac_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "sign1_tests"
+path = "tests/test_sign1_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "cose_header_profiles"
+path = "tests/test_cose_header_profiles.rs"
+required-features = ["native"]
+
+[lints]
+workspace = true
+
+[[test]]
+name = "encrypted_documents"
+path = "tests/test_encrypted_documents.rs"
+required-features = ["native"]

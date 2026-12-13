@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+version: v2
+inputs:
+  - directory: .
+    exclude_types:
+      - reallyme.mdoc.native.v1.**
+plugins:
+  - local: protoc-gen-reallyme-buffa
+    out: crates/proto/src/generated
+    strategy: all
+    opt:
+      - views=false
+      - json=false
+      - unknown_fields=false
+      - zeroize=true
+      - unbox_oneof=true
+      - bytes_type_custom_in=.=::codec_proto::guarded::SecretBytes
+      - string_type_custom_in=.=::codec_proto::guarded::SecretString
+      - repeated_type_custom_in=.=::buffa::sensitive::List<*>

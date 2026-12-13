@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+ disposition: BATCH_ACCEPTANCE_DISPOSITION_ACCEPTED
+ unique_document_count: 1
+ documents {
+   request_id: 0
+   associated_document_count: 1
+   accepted_document_count: 1
+   disposition: BATCH_DOCUMENT_DISPOSITION_ACCEPTED
+   response_size: BATCH_RESPONSE_SIZE_UNSPECIFIED
+ }
+ associations {
+   association_index: 0
+   request_id: 0
+   positive_age_target_count: 1
+ }

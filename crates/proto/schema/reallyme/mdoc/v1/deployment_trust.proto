@@ -1,0 +1,154 @@
+// SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+syntax = "proto3";
+
+package reallyme.mdoc.v1;
+
+// Installed by the trusted host through its authenticated configuration channel.
+// This message is configuration, not proof that its source is authoritative.
+// Wallet requests and VerifyBatchRequest cannot install or replace it.
+message DeploymentTrustSnapshot {
+  bytes source_id = 1;
+  bytes snapshot_id = 2;
+  uint64 not_before = 3;
+  uint64 observed_at = 4;
+  uint64 valid_until = 5;
+  repeated DeploymentIssuerQualification issuers = 6;
+  repeated DeploymentAdministrativeStatus administrative_status = 7;
+  repeated DeploymentStatusEndpoint status_endpoints = 8;
+  repeated DeploymentDrivingDecision driving_decisions = 9;
+  // Local freshness ceiling, never a standards-mandated duration.
+  uint64 status_max_age_seconds = 10;
+  DeploymentAdministrativePolicy administrative_policy = 11;
+  // Empty disables the corresponding runtime service. Each configured source
+  // is authenticated by the host through its existing SSI/Identity services.
+  bytes administrative_source_id = 12;
+  bytes jurisdiction_source_id = 13;
+}
+
+message DeploymentIssuerQualification {
+  // Exact configured IACA, never promoted from an incoming x5chain.
+  bytes iaca_certificate_der = 1;
+  DeploymentProfile profile = 2;
+  string country = 3;
+  string jurisdiction = 4;
+  // These dimensions are required only by the European profile.
+  DeploymentEuropeanAttestation european_attestation = 5;
+  DeploymentEuropeanRecognition european_recognition = 6;
+  // Actual authority observation and applicability, independent of bundle refresh.
+  uint64 observed_at = 7;
+  uint64 not_before = 8;
+  uint64 valid_until = 9;
+}
+
+enum DeploymentProfile {
+  DEPLOYMENT_PROFILE_UNSPECIFIED = 0;
+  DEPLOYMENT_PROFILE_ISO_2021 = 1;
+  DEPLOYMENT_PROFILE_EDITION_2_DRAFT = 2;
+  DEPLOYMENT_PROFILE_AAMVA_1_6 = 3;
+  DEPLOYMENT_PROFILE_US_REAL_ID = 4;
+  // Provision only from current applicable TSA state/program approval evidence.
+  DEPLOYMENT_PROFILE_US_REAL_ID_FEDERAL_WAIVER = 5;
+  DEPLOYMENT_PROFILE_EUROPEAN_2026 = 6;
+}
+
+enum DeploymentEuropeanAttestation {
+  DEPLOYMENT_EUROPEAN_ATTESTATION_UNSPECIFIED = 0;
+  DEPLOYMENT_EUROPEAN_ATTESTATION_QUALIFIED = 1;
+  DEPLOYMENT_EUROPEAN_ATTESTATION_PUBLIC_SECTOR_AUTHENTIC_SOURCE = 2;
+}
+
+enum DeploymentEuropeanRecognition {
+  DEPLOYMENT_EUROPEAN_RECOGNITION_UNSPECIFIED = 0;
+  DEPLOYMENT_EUROPEAN_RECOGNITION_NATIONAL_ACCEPTANCE = 1;
+  DEPLOYMENT_EUROPEAN_RECOGNITION_APPLICABLE_MUTUAL_RECOGNITION = 2;
+}
+
+message DeploymentAdministrativeStatus {
+  // SHA-256 of the exact received issuerAuth payload, including the MSO wrapper.
+  bytes issuer_auth_payload_sha256 = 1;
+  DeploymentCredentialState state = 2;
+  uint64 observed_at = 3;
+  uint64 valid_until = 4;
+  bytes issuer_certificate_sha256 = 5;
+  bytes iaca_certificate_sha256 = 6;
+}
+
+// Offline uncertainty requires both this permission and the selected profile's
+// explicit short-lived-MSO policy. It never becomes fresh administrative status.
+enum DeploymentAdministrativePolicy {
+  DEPLOYMENT_ADMINISTRATIVE_POLICY_UNSPECIFIED = 0;
+  DEPLOYMENT_ADMINISTRATIVE_POLICY_REQUIRE_CURRENT_RECORD = 1;
+  DEPLOYMENT_ADMINISTRATIVE_POLICY_ALLOW_PROFILE_UNKNOWN = 2;
+}
+
+enum DeploymentCredentialState {
+  DEPLOYMENT_CREDENTIAL_STATE_UNSPECIFIED = 0;
+  DEPLOYMENT_CREDENTIAL_STATE_ACTIVE = 1;
+  DEPLOYMENT_CREDENTIAL_STATE_REVOKED = 2;
+  DEPLOYMENT_CREDENTIAL_STATE_SUSPENDED = 3;
+  DEPLOYMENT_CREDENTIAL_STATE_UNKNOWN = 4;
+}
+
+message DeploymentStatusEndpoint {
+  string uri = 1;
+  // This endpoint supports exactly the specified mechanism and algorithm pair.
+  DeploymentStatusMechanism mechanism = 2;
+  DeploymentStatusSignature signature = 3;
+  // Explicit adopted status-signing EKU OIDs. Empty permits only an absent EKU.
+  repeated string allowed_extended_key_usage_oids = 4;
+}
+
+enum DeploymentStatusMechanism {
+  DEPLOYMENT_STATUS_MECHANISM_UNSPECIFIED = 0;
+  DEPLOYMENT_STATUS_MECHANISM_IDENTIFIER_LIST = 1;
+  DEPLOYMENT_STATUS_MECHANISM_INDEXED_LIST = 2;
+}
+
+enum DeploymentStatusSignature {
+  DEPLOYMENT_STATUS_SIGNATURE_UNSPECIFIED = 0;
+  DEPLOYMENT_STATUS_SIGNATURE_ES256_P256 = 1;
+  DEPLOYMENT_STATUS_SIGNATURE_ES384_P384 = 2;
+  DEPLOYMENT_STATUS_SIGNATURE_ES512_P521 = 3;
+}
+
+// An authoritative transaction-specific rule assessment. No category conversion
+// or blanket acceptance of a restriction is inferred from a dictionary entry.
+message DeploymentDrivingDecision {
+  bytes transaction_id = 1;
+  bytes issuer_auth_payload_sha256 = 2;
+  string jurisdiction = 3;
+  DeploymentProfile profile = 4;
+  DeploymentDrivingRuleKind kind = 5;
+  // Exact original privilege CBOR, or the disclosed administrative text's UTF-8.
+  bytes privilege_sha256 = 6;
+  // Exact original condition CBOR. Empty for an entitlement or administrative text.
+  bytes condition_sha256 = 7;
+  DeploymentConstraintAssessment assessment = 8;
+  uint64 observed_at = 9;
+  uint64 valid_until = 10;
+  bytes issuer_certificate_sha256 = 11;
+  bytes iaca_certificate_sha256 = 12;
+  // Exact received Document CBOR, including this presentation's disclosures.
+  bytes disclosed_document_sha256 = 13;
+}
+
+enum DeploymentDrivingRuleKind {
+  DEPLOYMENT_DRIVING_RULE_KIND_UNSPECIFIED = 0;
+  DEPLOYMENT_DRIVING_RULE_KIND_ISO_ENTITLEMENT = 1;
+  DEPLOYMENT_DRIVING_RULE_KIND_DOMESTIC_ENTITLEMENT = 2;
+  DEPLOYMENT_DRIVING_RULE_KIND_EUROPEAN_ENTITLEMENT = 3;
+  DEPLOYMENT_DRIVING_RULE_KIND_ISO_CODE = 4;
+  DEPLOYMENT_DRIVING_RULE_KIND_DOMESTIC_RESTRICTION = 5;
+  DEPLOYMENT_DRIVING_RULE_KIND_DOMESTIC_ENDORSEMENT = 6;
+  DEPLOYMENT_DRIVING_RULE_KIND_EUROPEAN_CODE = 7;
+  DEPLOYMENT_DRIVING_RULE_KIND_EUROPEAN_ADMINISTRATIVE_INFORMATION = 8;
+}
+
+enum DeploymentConstraintAssessment {
+  DEPLOYMENT_CONSTRAINT_ASSESSMENT_UNSPECIFIED = 0;
+  DEPLOYMENT_CONSTRAINT_ASSESSMENT_SATISFIED = 1;
+  DEPLOYMENT_CONSTRAINT_ASSESSMENT_DENIED = 2;
+  DEPLOYMENT_CONSTRAINT_ASSESSMENT_UNASSESSED = 3;
+}

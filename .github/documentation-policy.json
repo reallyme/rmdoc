@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "documents": [
+    {
+      "path": "READER_SCOPE.md",
+      "kind": "architecture",
+      "purpose": "Define the reader product boundary, included and excluded components, standards baseline and integration responsibilities."
+    },
+    {
+      "path": "docs/rust_integration.md",
+      "kind": "guide",
+      "purpose": "Describe Rust integration: engagement, transport selection, sessions, reader operations and outcomes."
+    },
+    {
+      "path": "docs/native_integration.md",
+      "kind": "guide",
+      "purpose": "Describe the C, Swift and Kotlin bindings, transport callbacks, scoped tickets and ownership limits."
+    },
+    {
+      "path": "docs/trust.md",
+      "kind": "reference",
+      "purpose": "Describe issuer trust, certificate profiles, reader credentials and deployment trust integration."
+    },
+    {
+      "path": "docs/mdl_policy.md",
+      "kind": "reference",
+      "purpose": "Describe ISO, AAMVA, US REAL ID and European mDL policy, age questions and batch acceptance."
+    },
+    {
+      "path": "docs/security_model.md",
+      "kind": "architecture",
+      "purpose": "Describe exact-byte handling, resource limits, ownership, errors and what verification establishes."
+    },
+    {
+      "path": "docs/standards.md",
+      "kind": "reference",
+      "purpose": "List supported standards profiles, algorithms and edition-2 draft features with citations."
+    },
+    {
+      "path": "docs/releasing.md",
+      "kind": "contributing",
+      "purpose": "Describe native tool installation, local checks, CI lanes and the crates.io release procedure."
+    },
+    {
+      "path": "crates/mdoc-reader/README.md",
+      "kind": "reference",
+      "purpose": "Describe the published Rust facade, feature selection and installation."
+    }
+  ]
+}

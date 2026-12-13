@@ -1,0 +1,237 @@
+// SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+syntax = "proto3";
+
+package reallyme.mdoc.v1;
+
+// The explicit ISO wire target controls which metadata and versions are legal.
+enum RequestProfile {
+  REQUEST_PROFILE_UNSPECIFIED = 0;
+  REQUEST_PROFILE_ISO_2021 = 1;
+  REQUEST_PROFILE_EDITION_2_DRAFT = 2;
+}
+
+enum RetentionIntent {
+  RETENTION_INTENT_UNSPECIFIED = 0;
+  RETENTION_INTENT_TRANSACTION_ONLY = 1;
+  RETENTION_INTENT_INTEND_TO_RETAIN = 2;
+}
+
+enum UseCaseRequirement {
+  USE_CASE_REQUIREMENT_UNSPECIFIED = 0;
+  USE_CASE_REQUIREMENT_OPTIONAL = 1;
+  USE_CASE_REQUIREMENT_MANDATORY = 2;
+}
+
+enum StandardPurpose {
+  STANDARD_PURPOSE_UNSPECIFIED = 0;
+  STANDARD_PURPOSE_IDENTITY_VERIFICATION = 1;
+  STANDARD_PURPOSE_DRIVING_PRIVILEGE_VERIFICATION = 2;
+  STANDARD_PURPOSE_AGE_VERIFICATION = 3;
+}
+
+// Reasons contain no identifiers, credential data or dependency messages.
+enum RequestErrorReason {
+  REQUEST_ERROR_REASON_UNSPECIFIED = 0;
+  REQUEST_ERROR_REASON_MALFORMED_PROTOBUF = 1;
+  REQUEST_ERROR_REASON_UNSUPPORTED_PROFILE = 2;
+  REQUEST_ERROR_REASON_INVALID_SELECTION = 3;
+  REQUEST_ERROR_REASON_INCOMPATIBLE_PROFILE = 4;
+  REQUEST_ERROR_REASON_INVALID_REFERENCE = 5;
+  REQUEST_ERROR_REASON_INVALID_METADATA = 6;
+  REQUEST_ERROR_REASON_INPUT_LIMIT = 7;
+  REQUEST_ERROR_REASON_OUTPUT_LIMIT = 8;
+  REQUEST_ERROR_REASON_ALLOCATION_FAILED = 9;
+  REQUEST_ERROR_REASON_INTERNAL_ENCODING_FAILURE = 10;
+  REQUEST_ERROR_REASON_UNKNOWN_PROTOBUF_FIELD = 11;
+}
+
+message EncodeRequest {
+  RequestProfile profile = 1;
+  // Request order defines the draft's zero-based document request IDs.
+  repeated DocumentSelection documents = 2;
+  UseCases use_cases = 3;
+  Extensions device_extensions = 4;
+}
+
+message EncodeResponse {
+  oneof outcome {
+    EncodedRequest encoded = 1;
+    RequestErrorReason failure = 2;
+  }
+}
+
+message EncodedRequest {
+  // Exact DeviceRequest bytes. Reader authentication and session delivery are
+  // separate operations.
+  bytes device_request_cbor = 1;
+}
+
+message DocumentSelection {
+  string document_type = 1;
+  repeated NamespaceSelection namespaces = 2;
+  DocumentInfo information = 3;
+}
+
+message NamespaceSelection {
+  string namespace = 1;
+  repeated ElementSelection elements = 2;
+}
+
+message ElementSelection {
+  string identifier = 1;
+  RetentionIntent retention = 2;
+}
+
+message UseCases {
+  repeated UseCase cases = 1;
+}
+
+message UseCase {
+  UseCaseRequirement requirement = 1;
+  repeated DocumentSet document_sets = 2;
+  PurposeHints purpose_hints = 3;
+}
+
+message DocumentSet {
+  repeated uint64 request_ids = 1;
+}
+
+message PurposeHints {
+  repeated PurposeHint hints = 1;
+}
+
+message PurposeHint {
+  oneof kind {
+    StandardPurpose standard = 1;
+    CustomPurpose custom = 2;
+  }
+}
+
+message CustomPurpose {
+  string controller = 1;
+  oneof code {
+    uint64 unsigned_argument = 2;
+    // CBOR major type 1 argument n represents the mathematical value -1-n.
+    uint64 negative_argument = 3;
+  }
+}
+
+message DocumentInfo {
+  AlternativeRules alternatives = 1;
+  IssuerIdentifiers issuer_identifiers = 2;
+  // False and zero carry meaning when explicitly supplied.
+  optional bool unique_document_set_required = 3;
+  optional uint64 maximum_response_size = 4;
+  Extensions extensions = 5;
+  ResponseEncryption response_encryption = 6;
+}
+
+message ResponseEncryption {
+  // Exact public EncryptionParametersBytes for this draft DocRequest. The
+  // recipient private key stays with its owner.
+  bytes tagged_encryption_parameters_cbor = 1;
+}
+
+message AlternativeRules {
+  repeated AlternativeRule rules = 1;
+}
+
+message AlternativeRule {
+  ElementReference source = 1;
+  repeated AlternativeSet sets = 2;
+}
+
+message AlternativeSet {
+  repeated ElementReference elements = 1;
+}
+
+message ElementReference {
+  string namespace = 1;
+  string identifier = 2;
+}
+
+message IssuerIdentifiers {
+  repeated bytes identifiers = 1;
+}
+
+message Extensions {
+  repeated Extension entries = 1;
+}
+
+message Extension {
+  string key = 1;
+  // Exactly one complete CBOR item, interpreted under the selected profile.
+  bytes value_cbor = 2;
+}
+
+// Outcome of a single reader exchange under caller-supplied trust policy.
+// An absent document establishes no attribute value.
+message VerifyResponse {
+  oneof outcome {
+    VerifiedDocument verified = 1;
+    DocumentAbsenceReason no_document = 2;
+    VerificationErrorReason failure = 3;
+    RequestErrorReason invalid_request = 4;
+  }
+}
+
+enum DocumentAbsenceReason {
+  DOCUMENT_ABSENCE_REASON_UNSPECIFIED = 0;
+  DOCUMENT_ABSENCE_REASON_NOT_DISCLOSED = 1;
+}
+
+enum VerificationErrorReason {
+  VERIFICATION_ERROR_REASON_UNSPECIFIED = 0;
+  VERIFICATION_ERROR_REASON_UNSUPPORTED_REQUEST = 1;
+  VERIFICATION_ERROR_REASON_SESSION_FAILED = 2;
+  // The mdoc device returned a non-success DeviceResponse status.
+  VERIFICATION_ERROR_REASON_HOLDER_REJECTED_REQUEST = 3;
+  VERIFICATION_ERROR_REASON_INVALID_DOCUMENT = 4;
+  VERIFICATION_ERROR_REASON_AUTHENTICATION_FAILED = 5;
+  VERIFICATION_ERROR_REASON_AMBIGUOUS_RESPONSE = 6;
+  VERIFICATION_ERROR_REASON_ALLOCATION_FAILED = 7;
+}
+
+enum DeviceProof {
+  DEVICE_PROOF_UNSPECIFIED = 0;
+  DEVICE_PROOF_SIGNATURE = 1;
+  DEVICE_PROOF_MAC = 2;
+}
+
+enum DisclosureSource {
+  DISCLOSURE_SOURCE_UNSPECIFIED = 0;
+  DISCLOSURE_SOURCE_ISSUER = 1;
+  DISCLOSURE_SOURCE_DEVICE = 2;
+}
+
+message VerifiedDocument {
+  DeviceProof device_proof = 1;
+  uint32 undisclosed_element_count = 2;
+  repeated VerifiedDisclosure disclosures = 3;
+}
+
+message VerifiedDisclosure {
+  string namespace = 1;
+  string identifier = 2;
+  DisclosureSource source = 3;
+  // Exact authenticated CBOR value for this disclosure. An explicit false
+  // is a value, and an undisclosed element has no corresponding entry.
+  bytes value_cbor = 4;
+}
+
+// Stable native ABI failures. Positive values are owned response handles;
+// zero is reserved by the ABI and never represents a failure. These values
+// also define the idiomatic C, Swift and Kotlin error adapters.
+enum NativeErrorReason {
+  NATIVE_ERROR_REASON_UNSPECIFIED = 0;
+  NATIVE_ERROR_REASON_INVALID_BUFFER = -1;
+  NATIVE_ERROR_REASON_SIZE_LIMIT = -2;
+  NATIVE_ERROR_REASON_INVALID_HANDLE = -3;
+  NATIVE_ERROR_REASON_BUFFER_TOO_SMALL = -4;
+  NATIVE_ERROR_REASON_RESOURCE_EXHAUSTED = -5;
+  NATIVE_ERROR_REASON_RESPONSE_ENCODING = -6;
+  NATIVE_ERROR_REASON_INTERNAL_FAILURE = -7;
+  NATIVE_ERROR_REASON_PLATFORM_FAILURE = -8;
+}

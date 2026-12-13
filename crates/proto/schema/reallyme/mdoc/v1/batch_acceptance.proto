@@ -1,0 +1,180 @@
+// SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+syntax = "proto3";
+
+package reallyme.mdoc.v1;
+
+import "reallyme/mdoc/v1/request_encoding.proto";
+
+// Local acceptance policy, evaluated independently of the purpose hints in
+// the reader request.
+message BatchAcceptancePolicy {
+  BatchAgeRequirement age_requirement = 1;
+  BatchSizePolicy size_policy = 2;
+}
+
+enum BatchAgeRequirement {
+  BATCH_AGE_REQUIREMENT_UNSPECIFIED = 0;
+  // A safe authenticated negative answer covers the query without establishing
+  // positive age admission. Missing/undetermined answers still fail coverage.
+  BATCH_AGE_REQUIREMENT_ANSWERED = 1;
+  // Every age target on selected coverage routes needs a positive answer.
+  // A batch without age targets makes no age claim.
+  BATCH_AGE_REQUIREMENT_POSITIVE = 2;
+}
+
+enum BatchSizePolicy {
+  BATCH_SIZE_POLICY_UNSPECIFIED = 0;
+  BATCH_SIZE_POLICY_REPORT_ONLY = 1;
+  BATCH_SIZE_POLICY_REJECT_EXCEEDED_HINT = 2;
+}
+
+// A summary of completed local policy evaluation, not a transferable proof of
+// authentication, actual request delivery, consent, liveness or legal acceptance.
+message BatchAcceptanceOutcome {
+  BatchAcceptanceDisposition disposition = 1;
+  // Counts unique received document sources. Distinct credentials or
+  // credential subjects require separate evidence.
+  uint32 unique_document_count = 2;
+  // Original request order, including unselected optional requests.
+  repeated BatchDocumentAcceptance documents = 3;
+  // Original explicit association order. Reused documents retain the same
+  // received source.
+  repeated BatchAssociationAcceptance associations = 4;
+}
+
+enum BatchAcceptanceDisposition {
+  BATCH_ACCEPTANCE_DISPOSITION_UNSPECIFIED = 0;
+  BATCH_ACCEPTANCE_DISPOSITION_ACCEPTED = 1;
+  BATCH_ACCEPTANCE_DISPOSITION_UNCOVERED = 2;
+  BATCH_ACCEPTANCE_DISPOSITION_AGE_NOT_ESTABLISHED = 3;
+  BATCH_ACCEPTANCE_DISPOSITION_RESPONSE_SIZE_REJECTED = 4;
+}
+
+message BatchDocumentAcceptance {
+  uint64 request_id = 1;
+  uint32 associated_document_count = 2;
+  uint32 accepted_document_count = 3;
+  BatchDocumentDisposition disposition = 4;
+  BatchResponseSize response_size = 5;
+}
+
+enum BatchDocumentDisposition {
+  BATCH_DOCUMENT_DISPOSITION_UNSPECIFIED = 0;
+  BATCH_DOCUMENT_DISPOSITION_NOT_SELECTED = 1;
+  BATCH_DOCUMENT_DISPOSITION_ACCEPTED = 2;
+  BATCH_DOCUMENT_DISPOSITION_UNCOVERED = 3;
+  BATCH_DOCUMENT_DISPOSITION_AGE_NOT_ESTABLISHED = 4;
+  BATCH_DOCUMENT_DISPOSITION_RESPONSE_SIZE_REJECTED = 5;
+}
+
+enum BatchResponseSize {
+  BATCH_RESPONSE_SIZE_UNSPECIFIED = 0;
+  BATCH_RESPONSE_SIZE_WITHIN_HINT = 1;
+  BATCH_RESPONSE_SIZE_EXCEEDS_HINT = 2;
+}
+
+message BatchAssociationAcceptance {
+  uint32 association_index = 1;
+  uint64 request_id = 2;
+  uint32 uncovered_element_count = 3;
+  // Counts only age targets on the selected coverage routes. Partial/unused
+  // alternative sets do not contribute negative answers. This may be nonzero
+  // in an accepted batch when the policy explicitly permits negative answers.
+  uint32 age_not_established_count = 4;
+  uint32 positive_age_target_count = 5;
+}
+
+// A complete proximity operation. Trust, clocks, signing keys, HPKE recipient
+// keys and regional rule providers are injected capabilities, never command data.
+message VerifyBatchRequest {
+  EncodeRequest selection = 1;
+  BatchAcceptancePolicy acceptance = 2;
+  // Explicit original request/source assignments, not a claim of authentication.
+  repeated BatchSourceAssociation associations = 3;
+  repeated BatchUseCaseRoute routes = 4;
+  BatchMultiplicity multiplicity = 5;
+  BatchResponseReuse response_reuse = 6;
+  // Absence preserves the original explicit-association contract. An explicitly
+  // unspecified or unknown mode is rejected. Automatic routing never guesses
+  // among several selected requests of the same plain-document type.
+  optional BatchAssociationMode association_mode = 7;
+}
+
+message BatchSourceAssociation {
+  uint64 request_id = 1;
+  oneof source {
+    uint32 plain_document_index = 2;
+    BatchEncryptedSource encrypted = 3;
+  }
+}
+
+message BatchEncryptedSource {
+  uint32 group_index = 1;
+  uint32 document_index = 2;
+}
+
+message BatchUseCaseRoute {
+  uint32 use_case_index = 1;
+  uint32 document_set_index = 2;
+}
+
+enum BatchMultiplicity {
+  BATCH_MULTIPLICITY_UNSPECIFIED = 0;
+  BATCH_MULTIPLICITY_SINGLE_DOCUMENT = 1;
+  BATCH_MULTIPLICITY_MULTIPLE_DOCUMENTS = 2;
+}
+
+enum BatchResponseReuse {
+  BATCH_RESPONSE_REUSE_UNSPECIFIED = 0;
+  BATCH_RESPONSE_REUSE_FORBID = 1;
+  BATCH_RESPONSE_REUSE_ALLOW = 2;
+}
+
+message VerifyBatchResponse {
+  oneof outcome {
+    // All issuer/content/device and mDL profile checks passed before assessment.
+    // Rejected policy assessments contain no disclosed credential values.
+    VerifiedBatchAssessment assessed = 1;
+    DocumentAbsenceReason no_documents = 2;
+    BatchVerificationErrorReason failure = 3;
+    RequestErrorReason invalid_request = 4;
+  }
+}
+
+message VerifiedBatchAssessment {
+  BatchAcceptanceOutcome acceptance = 1;
+  // Only present for whole-batch acceptance. Each entry preserves its original
+  // association index and exact selected authenticated values, including age
+  // witnesses. Unused fields and failed/unused alternative sets are excluded.
+  repeated BatchVerifiedAssociation associations = 2;
+}
+
+message BatchVerifiedAssociation {
+  uint32 association_index = 1;
+  uint64 request_id = 2;
+  DeviceProof device_proof = 3;
+  repeated VerifiedDisclosure disclosures = 4;
+}
+
+enum BatchVerificationErrorReason {
+  BATCH_VERIFICATION_ERROR_REASON_UNSPECIFIED = 0;
+  BATCH_VERIFICATION_ERROR_REASON_SESSION_FAILED = 1;
+  // The mdoc device returned a non-success DeviceResponse status.
+  BATCH_VERIFICATION_ERROR_REASON_HOLDER_REJECTED_REQUEST = 2;
+  BATCH_VERIFICATION_ERROR_REASON_INVALID_DOCUMENT = 3;
+  BATCH_VERIFICATION_ERROR_REASON_AUTHENTICATION_FAILED = 4;
+  BATCH_VERIFICATION_ERROR_REASON_MAPPING_REJECTED = 5;
+  BATCH_VERIFICATION_ERROR_REASON_PROFILE_REJECTED = 6;
+  BATCH_VERIFICATION_ERROR_REASON_RESOURCE_LIMIT = 7;
+  BATCH_VERIFICATION_ERROR_REASON_RESPONSE_ENCODING = 8;
+  BATCH_VERIFICATION_ERROR_REASON_UNSUPPORTED_REQUEST = 9;
+  BATCH_VERIFICATION_ERROR_REASON_AMBIGUOUS_RESPONSE = 10;
+}
+
+enum BatchAssociationMode {
+  BATCH_ASSOCIATION_MODE_UNSPECIFIED = 0;
+  BATCH_ASSOCIATION_MODE_EXPLICIT = 1;
+  BATCH_ASSOCIATION_MODE_UNIQUE_DOCUMENT_TYPE = 2;
+}

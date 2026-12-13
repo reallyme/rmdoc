@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader"
+version = "0.1.0"
+description = "Rust reader and verifier for ISO/IEC 18013-5 mobile documents (mdoc) and mobile driving licences (mDL), with AAMVA and European profile support."
+keywords = ["mdoc", "mdl", "iso-18013-5", "digital-identity", "cbor"]
+categories = ["authentication", "cryptography"]
+readme = "README.md"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = ["/src/**/*.rs", "/Cargo.toml", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/README.md"]
+
+[package.metadata.docs.rs]
+features = ["native", "sdk", "mdl"]
+default-target = "x86_64-unknown-linux-gnu"
+targets = []
+
+[lib]
+name = "mdoc_reader"
+
+[features]
+default = []
+native = ["dep:mdoc-core", "dep:mdoc-crypto", "dep:mdoc-trust", "dep:ssi-trust", "dep:thiserror", "dep:zeroize", "dep:mdoc-proximity", "dep:mdoc-verifier", "mdoc-proximity/native", "mdoc-verifier/native", "mdoc-crypto/native", "mdoc-mdl?/native"]
+mdl = ["dep:mdoc-mdl", "dep:ssi-revocation"]
+sdk = ["dep:rmdoc-proto-codec"]
+wasm = ["dep:mdoc-core", "dep:mdoc-crypto", "dep:mdoc-trust", "dep:ssi-trust", "dep:thiserror", "dep:zeroize", "dep:mdoc-proximity", "dep:mdoc-verifier", "mdoc-proximity/wasm", "mdoc-verifier/wasm", "mdoc-crypto/wasm", "mdoc-mdl?/wasm"]
+
+[dependencies]
+mdoc-core = { workspace = true, optional = true }
+mdoc-mdl = { package = "reallyme-mdoc-reader-mdl", version = "^0.1.0", path = "../mdoc-mdl", optional = true }
+mdoc-crypto = { workspace = true, optional = true }
+mdoc-trust = { workspace = true, optional = true }
+mdoc-proximity = { package = "reallyme-mdoc-reader-proximity", version = "^0.1.0", path = "../mdoc-proximity", optional = true }
+mdoc-verifier = { package = "reallyme-mdoc-reader-verifier", version = "^0.1.0", path = "../mdoc-verifier", optional = true }
+rmdoc-proto-codec = { package = "reallyme-mdoc-reader-proto-codec", version = "^0.1.0", path = "../proto-codec", optional = true }
+ssi-revocation = { workspace = true, optional = true }
+ssi-trust = { workspace = true, optional = true }
+thiserror = { workspace = true, optional = true }
+zeroize = { workspace = true, optional = true }
+
+[dev-dependencies]
+crypto-hmac.workspace = true
+crypto-core.workspace = true
+secrecy.workspace = true
+crypto-p256 = { workspace = true, features = ["native"] }
+hex-literal.workspace = true
+static_assertions.workspace = true
+buffa.workspace = true
+codec-cbor.workspace = true
+cose.workspace = true
+ssi-mdoc = { workspace = true, features = ["native"] }
+ssi-revocation.workspace = true
+ssi-x509.workspace = true
+time.workspace = true
+
+[[test]]
+name = "fresh_verified_sdk"
+path = "tests/test_fresh_verified_sdk.rs"
+required-features = ["native", "sdk"]
+
+[lints]
+workspace = true
+
+[[test]]
+name = "completed_exchange"
+path = "tests/test_completed_exchange.rs"
+required-features = ["native", "sdk", "mdl"]
+
+[[test]]
+name = "delivered_batch"
+path = "tests/test_delivered_batch.rs"
+required-features = ["native", "sdk", "mdl"]
+
+[[test]]
+name = "batch_sdk"
+path = "tests/test_batch_sdk.rs"
+required-features = ["native", "sdk", "mdl"]
+
+[[test]]
+name = "batch_sdk_context"
+path = "tests/test_batch_sdk_context.rs"
+required-features = ["native", "sdk", "mdl"]
+
+[[test]]
+name = "batch_sdk_mac"
+path = "tests/test_batch_sdk_mac.rs"
+required-features = ["native", "sdk", "mdl"]
+
+[[test]]
+name = "deployment_batch"
+path = "tests/test_deployment_batch.rs"
+required-features = ["native", "sdk", "mdl"]

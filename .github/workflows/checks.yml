@@ -1,0 +1,145 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+name: Reader checks
+on:
+  workflow_call:
+    outputs:
+      verified_sha:
+        value: ${{ jobs.verified.outputs.verified_sha }}
+
+permissions:
+  contents: read
+env:
+  CARGO_NEXTEST_VERSION: "0.9.152"
+  CARGO_BUILD_JOBS: "2"
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --component llvm-tools-preview
+      - name: Install cargo-deny
+        run: cargo +1.100.1 install cargo-deny --version '=0.22.3' --locked
+      - name: Check locked dependencies
+        run: cargo +1.100.1 deny --locked --workspace --all-features --config deny.toml check advisories licenses sources
+      - name: Install nextest
+        run: cargo install cargo-nextest --version "$CARGO_NEXTEST_VERSION" --locked
+      - name: Verify reader workspace
+        run: python3 scripts/check_workspace.py
+      # The immutable release policy verifies this command independently of the
+      # nextest-based product runner. Keep both gates visible and fail closed.
+      - name: Test on the release toolchain
+        run: cargo +1.100.1 test --locked --workspace --all-features
+
+  native-batch:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install pinned native tools
+        run: python3 scripts/install_native_tools.py --directory "$RUNNER_TEMP/native-tools" --github-env "$GITHUB_ENV"
+      - name: Check native formatting and lint rules
+        run: |
+          python3 scripts/check_native_sources.py --language swift
+          python3 scripts/check_native_sources.py --language kotlin
+      - name: Verify C, Swift and Kotlin aggregate bindings
+        run: python3 scripts/check_native_batch.py --profile release
+
+  stack-cleanup:
+    name: Release field cleanup (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-24.04
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+          - target: aarch64-apple-ios
+            runner: macos-latest
+          - target: aarch64-apple-ios-sim
+            runner: macos-latest
+          - target: x86_64-apple-ios
+            runner: macos-15-intel
+          - target: aarch64-linux-android
+            runner: ubuntu-24.04
+          - target: x86_64-linux-android
+            runner: ubuntu-24.04
+          - target: wasm32-unknown-unknown
+            runner: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install compiler and inspection tools
+        env:
+          RUST_TARGET: ${{ matrix.target }}
+        run: rustup toolchain install 1.100.1 --profile minimal --target "$RUST_TARGET" --component llvm-tools-preview
+      - name: Fetch pinned dependencies
+        run: cargo fetch --locked
+      - name: Qualify consumer graph and release profile
+        env:
+          CARGO_BUILD_TARGET: ${{ matrix.target }}
+        run: python3 scripts/check_release_dependencies.py
+
+  msrv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install minimum supported Rust
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Test reallyme-mdoc-reader at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader --all-features
+      - name: Test reallyme-mdoc-reader-core at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-core --all-features
+      - name: Test reallyme-mdoc-reader-crypto at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-crypto --all-features
+      - name: Test reallyme-mdoc-reader-ffi at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-ffi --all-features
+      - name: Test reallyme-mdoc-reader-mdl at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-mdl --all-features
+      - name: Test reallyme-mdoc-reader-proximity at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-proximity --all-features
+      - name: Test reallyme-mdoc-reader-proto at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-proto --all-features
+      - name: Test reallyme-mdoc-reader-proto-codec at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-proto-codec --all-features
+      - name: Test reallyme-mdoc-reader-trust at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-trust --all-features
+      - name: Test reallyme-mdoc-reader-verifier at its MSRV
+        run: cargo +1.100.1 test --locked --package reallyme-mdoc-reader-verifier --all-features
+
+  verified:
+    needs: [rust, native-batch, stack-cleanup, msrv]
+    runs-on: ubuntu-24.04
+    outputs:
+      verified_sha: ${{ steps.verified.outputs.sha }}
+    steps:
+      - name: Record verified source
+        id: verified
+        run: echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"

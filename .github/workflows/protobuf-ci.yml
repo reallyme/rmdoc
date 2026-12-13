@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+name: Protobuf contracts
+on:
+  workflow_call:
+    outputs:
+      verified_sha:
+        value: ${{ jobs.protobuf.outputs.verified_sha }}
+
+permissions:
+  contents: read
+env:
+  CARGO_NEXTEST_VERSION: "0.9.152"
+  BUFFA_VERSION: "0.1.3"
+  CARGO_BUILD_JOBS: "2"
+jobs:
+  protobuf:
+    runs-on: ubuntu-latest
+    outputs:
+      verified_sha: ${{ steps.verified.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Setup Buf
+        uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99
+        with:
+          version: "1.76.0"
+      - name: Install ReallyMe Buffa generator
+        run: cargo install reallyme-protoc-gen-buffa --version "=$BUFFA_VERSION" --locked
+      - name: Install nextest
+        run: cargo install cargo-nextest --version "$CARGO_NEXTEST_VERSION" --locked
+      - name: Verify protobuf request contract
+        env:
+          PROTOBUF_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/check_protobuf.py
+      - name: Record verified source
+        id: verified
+        run: echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"

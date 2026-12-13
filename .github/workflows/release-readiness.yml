@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+name: Release readiness
+on:
+  workflow_call:
+    outputs:
+      verified_sha:
+        value: ${{ jobs.policy.outputs.verified_sha }}
+
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: "2"
+jobs:
+  policy:
+    runs-on: macos-latest
+    outputs:
+      verified_sha: ${{ steps.verified.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout release-readiness runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: reallyme/release-readiness
+          ref: edded9c6625f9fca72dd523fa900989e261f8a5d
+          path: .release-readiness
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Install Rust
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --component llvm-tools-preview
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install pinned native tools
+        run: python3 scripts/install_native_tools.py --directory "$RUNNER_TEMP/native-tools" --github-env "$GITHUB_ENV"
+      - name: Run release readiness checks
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/reader-target
+        run: node .release-readiness/scripts/run-consumer-check.mjs
+      - name: Record verified source
+        id: verified
+        run: echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"

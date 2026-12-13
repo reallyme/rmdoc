@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[workspace]
+resolver = "3"
+members = [
+  "crates/mdoc-core",
+  "crates/mdoc-crypto",
+  "crates/mdoc-verifier",
+  "crates/mdoc-trust",
+  "crates/mdoc-mdl",
+  "crates/mdoc-proximity",
+  "crates/mdoc-reader",
+  "crates/mdoc-ffi",
+  "crates/proto",
+  "crates/proto-codec",
+]
+exclude = ["conformance", "fuzz"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/reallyme/rmdoc"
+
+[workspace.dependencies]
+buffa = { package = "reallyme-buffa", version = "^0.1.3", default-features = false, features = ["zeroize"] }
+rmdoc-proto = { package = "reallyme-mdoc-reader-proto", version = "^0.1.0", path = "crates/proto" }
+codec-proto = { package = "reallyme-codec-proto", version = "^0.4.9", default-features = false, features = ["generated"] }
+codec-cbor = { package = "reallyme-codec-cbor", version = "^0.4.9", default-features = false }
+codec-base64url = { package = "reallyme-codec-base64url", version = "^0.4.9", default-features = false }
+crypto-aes256-gcm = { package = "reallyme-crypto-aes256-gcm", version = "^0.5.7", default-features = false }
+crypto-hkdf = { package = "reallyme-crypto-hkdf", version = "^0.5.7", default-features = false }
+crypto-agreement = { package = "reallyme-crypto", version = "^0.5.7", default-features = false, features = ["prime-groups"] }
+crypto-p256 = { package = "reallyme-crypto-p256", version = "^0.5.7", default-features = false }
+crypto-p384 = { package = "reallyme-crypto-p384", version = "^0.5.7", default-features = false }
+crypto-p521 = { package = "reallyme-crypto-p521", version = "^0.5.7", default-features = false }
+crypto-csprng = { package = "reallyme-crypto-csprng", version = "^0.5.7", default-features = false }
+crypto-hmac = { package = "reallyme-crypto-hmac", version = "^0.5.7", default-features = false }
+crypto-hpke = { package = "reallyme-crypto-hpke", version = "^0.5.7", default-features = false, features = ["base-p256-aes128gcm"] }
+crypto-core = { package = "reallyme-crypto-core", version = "^0.5.7", default-features = false }
+cose = { package = "reallyme-cose", version = "^0.5.4", default-features = false }
+cose-proto = { package = "reallyme-cose-proto", version = "^0.5.4", default-features = false }
+crypto-sha2 = { package = "reallyme-crypto-sha2", version = "^0.5.7", default-features = false }
+crypto-sha256 = { package = "reallyme-crypto-sha2-256", version = "^0.5.7", default-features = false }
+crypto-constant-time = { package = "reallyme-crypto-constant-time", version = "^0.5.7", default-features = false }
+ssi-proto = { package = "reallyme-ssi-proto", version = "^0.9.0", default-features = false }
+ssi-mdoc = { package = "reallyme-mdoc", version = "^0.9.0", default-features = false }
+ssi-trust = { package = "reallyme-trust-core", version = "^0.9.0", default-features = false }
+ssi-x509 = { package = "reallyme-trust-x509", version = "^0.9.0", default-features = false }
+ssi-status = { package = "reallyme-credential-status", version = "^0.9.0", default-features = false }
+ssi-revocation = { package = "reallyme-revocation", version = "^0.9.0", default-features = false }
+mdoc-trust = { package = "reallyme-mdoc-reader-trust", version = "^0.1.0", path = "crates/mdoc-trust" }
+mdoc-core = { package = "reallyme-mdoc-reader-core", version = "^0.1.0", path = "crates/mdoc-core" }
+mdoc-crypto = { package = "reallyme-mdoc-reader-crypto", version = "^0.1.0", path = "crates/mdoc-crypto" }
+time = { version = "^0.3.55", default-features = false, features = ["parsing", "formatting", "macros"] }
+secrecy = "^0.10.3"
+thiserror = "^2.0.21"
+zeroize = { version = "^1.9.2", features = ["derive"] }
+proptest = "=1.12.0"
+static_assertions = "=1.1.0"
+hex-literal = "=1.1.0"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+wildcard_imports = "deny"
+missing_errors_doc = "deny"
+
+[profile.release]
+# Stack-cleanup qualification covers this exact optimized profile. Unwinding
+# preserves the native adapters' panic-containment and cleanup boundaries.
+lto = true
+codegen-units = 1
+panic = "unwind"
+overflow-checks = true

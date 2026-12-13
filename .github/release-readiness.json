@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "lanes": {
+    "policy": {
+      "workflow": "release-readiness.yml"
+    },
+    "code": {
+      "workflow": "checks.yml"
+    },
+    "proto": {
+      "workflow": "protobuf-ci.yml"
+    },
+    "fuzz": {
+      "workflow": "fuzz.yml"
+    }
+  },
+  "release": {
+    "tagPrefix": "rmdoc-v",
+    "crates": {
+      "preflight": "crates-package-preflight.yml",
+      "publish": "crates-release.yml",
+      "artifacts": [
+        "rmdoc-crates-{version}-{sha}"
+      ],
+      "tagJob": "finalize"
+    }
+  }
+}

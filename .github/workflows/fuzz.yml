@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+name: Reader fuzz checks
+on:
+  workflow_call:
+    outputs:
+      verified_sha:
+        value: ${{ jobs.fuzz.outputs.verified_sha }}
+
+permissions:
+  contents: read
+env:
+  CARGO_FUZZ_VERSION: "0.13.2"
+  CARGO_NEXTEST_VERSION: "0.9.152"
+  CARGO_BUILD_JOBS: "2"
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    outputs:
+      verified_sha: ${{ steps.verified.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy --component llvm-tools-preview
+      - name: Install cargo-deny
+        run: cargo +1.100.1 install cargo-deny --version '=0.22.3' --locked
+      - name: Check fuzz dependency licenses
+        run: cargo +1.100.1 deny --manifest-path fuzz/Cargo.toml --locked --all-features --config fuzz/deny.toml check licenses sources
+      - name: Install nextest
+        run: cargo install cargo-nextest --version "$CARGO_NEXTEST_VERSION" --locked
+      - name: Verify fuzz lockfile is current
+        run: cargo metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 > /dev/null
+      - name: Verify retained fuzz oracles
+        run: python3 scripts/check_workspace.py --fuzz
+      - name: Install pinned nightly
+        run: rustup toolchain install nightly-2026-11-10 --profile minimal
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --version "$CARGO_FUZZ_VERSION" --locked
+      - name: Exercise reader boundaries
+        run: python3 scripts/exercise_fuzz.py --runs 1000
+
+      - name: Record verified source
+        id: verified
+        run: echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"

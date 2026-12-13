@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-proto-codec"
+version = "0.1.0"
+description = "Protobuf request validation and CBOR encoding for the ReallyMe mdoc reader SDK."
+keywords = ["mdoc", "protobuf", "cbor", "encoding"]
+categories = ["encoding"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = ["Cargo.toml", "src/**", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[lib]
+name = "rmdoc_proto_codec"
+
+[dependencies]
+buffa.workspace = true
+codec-proto.workspace = true
+mdoc-core.workspace = true
+rmdoc-proto.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+static_assertions.workspace = true

@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-trust"
+version = "0.1.0"
+description = "X.509 issuer and reader certificate policy, validity and revocation adapters for ISO mdoc readers."
+keywords = ["mdoc", "x509", "certificates", "revocation", "ocsp"]
+categories = ["authentication", "cryptography"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = ["/src/**/*.rs", "/Cargo.toml", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[lib]
+name = "mdoc_trust"
+
+[features]
+default = []
+native = ["ssi-x509/native"]
+wasm = ["ssi-x509/wasm"]
+
+[dependencies]
+mdoc-core.workspace = true
+ssi-trust.workspace = true
+ssi-x509.workspace = true
+ssi-proto.workspace = true
+ssi-revocation.workspace = true
+crypto-constant-time.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+static_assertions.workspace = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "issuer_path_tests"
+path = "tests/test_issuer_path_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "issuer_provision_tests"
+path = "tests/test_issuer_provision_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "reader_credential_tests"
+path = "tests/test_reader_credential_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "document_signer_fields_tests"
+path = "tests/test_document_signer_fields_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "reader_services_tests"
+path = "tests/test_reader_services_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "certificate_details_tests"
+path = "tests/test_certificate_details_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "iaca_profile_tests"
+path = "tests/test_iaca_profile_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "certificate_profiles_tests"
+path = "tests/test_certificate_profiles_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "iaca_link_profile_tests"
+path = "tests/test_iaca_link_profile_tests.rs"
+required-features = ["native"]

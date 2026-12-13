@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-verifier"
+version = "0.1.0"
+description = "Issuer and device authentication and exact-byte verification for ISO mdoc readers."
+keywords = ["mdoc", "mdl", "verification", "cose", "digital-identity"]
+categories = ["authentication", "cryptography"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = ["/src/**/*.rs", "/Cargo.toml", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[lib]
+name = "mdoc_verifier"
+
+[features]
+default = []
+native = ["mdoc-crypto/native", "ssi-mdoc/native", "mdoc-trust/native", "dep:cose", "cose/native"]
+wasm = ["mdoc-crypto/wasm", "ssi-mdoc/wasm", "mdoc-trust/wasm", "dep:cose", "cose/wasm"]
+
+[dependencies]
+codec-cbor.workspace = true
+cose = { workspace = true, optional = true }
+mdoc-core.workspace = true
+mdoc-crypto.workspace = true
+mdoc-trust.workspace = true
+ssi-trust.workspace = true
+ssi-revocation.workspace = true
+secrecy.workspace = true
+thiserror.workspace = true
+ssi-mdoc.workspace = true
+crypto-constant-time.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+ssi-proto.workspace = true
+crypto-hmac = { workspace = true, features = ["native"] }
+crypto-hpke.workspace = true
+crypto-p384 = { workspace = true, features = ["native"] }
+crypto-p256.workspace = true
+crypto-csprng.workspace = true
+crypto-core.workspace = true
+ssi-x509.workspace = true
+time.workspace = true
+hex-literal.workspace = true
+static_assertions.workspace = true
+cose.workspace = true
+
+[[test]]
+name = "ssi_native_handoff_tests"
+path = "tests/test_ssi_native_handoff_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "issuer_digest_tests"
+path = "tests/test_issuer_digest_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "ssi_trust_tests"
+path = "tests/test_ssi_trust_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "ssi_mso_tests"
+path = "tests/test_ssi_mso_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "device_signature_tests"
+path = "tests/test_device_signature_tests.rs"
+required-features = ["native"]
+
+[[test]]
+name = "encrypted_verification"
+path = "tests/test_encrypted_verification.rs"
+required-features = ["native"]
+
+[[test]]
+name = "remote_document"
+path = "tests/test_remote_document.rs"
+required-features = ["native"]
+
+[[test]]
+name = "authenticated_coverage"
+path = "tests/test_authenticated_coverage.rs"
+required-features = ["native"]
+
+[lints]
+workspace = true
+
+[[test]]
+name = "issuer_suites"
+path = "tests/test_issuer_suites.rs"
+required-features = ["native"]
+
+[[test]]
+name = "authenticated_documents"
+path = "tests/test_authenticated_documents.rs"
+required-features = ["native"]
+
+[[test]]
+name = "device_mac_dispatch"
+path = "tests/test_device_mac_dispatch.rs"
+required-features = ["native"]
+
+[[test]]
+name = "issuer_protected_headers"
+path = "tests/test_issuer_protected_headers.rs"
+required-features = ["native"]

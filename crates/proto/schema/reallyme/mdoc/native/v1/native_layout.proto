@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+syntax = "proto2";
+
+package reallyme.mdoc.native.v1;
+
+import "google/protobuf/descriptor.proto";
+
+// Fixed-width native projections are compiler metadata, not runtime options.
+// The owning field remains bytes in its canonical Protobuf representation.
+extend google.protobuf.FieldOptions {
+  optional uint32 fixed_bytes = 51000;
+}

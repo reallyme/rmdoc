@@ -1,0 +1,4 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+age_requirement: BATCH_AGE_REQUIREMENT_POSITIVE
+size_policy: BATCH_SIZE_POLICY_REPORT_ONLY

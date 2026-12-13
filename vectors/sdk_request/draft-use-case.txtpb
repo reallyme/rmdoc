@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+profile: REQUEST_PROFILE_EDITION_2_DRAFT
+documents {
+  document_type: "example.id"
+  namespaces {
+    namespace: "org.example"
+    elements {
+      identifier: "z"
+      retention: RETENTION_INTENT_INTEND_TO_RETAIN
+    }
+    elements {
+      identifier: "a"
+      retention: RETENTION_INTENT_TRANSACTION_ONLY
+    }
+  }
+}
+documents {
+  document_type: "example.id"
+  namespaces {
+    namespace: "org.example"
+    elements {
+      identifier: "z"
+      retention: RETENTION_INTENT_INTEND_TO_RETAIN
+    }
+    elements {
+      identifier: "a"
+      retention: RETENTION_INTENT_TRANSACTION_ONLY
+    }
+  }
+}
+use_cases {
+  cases {
+    requirement: USE_CASE_REQUIREMENT_MANDATORY
+    document_sets { request_ids: 1 request_ids: 0 }
+    purpose_hints { hints { standard: STANDARD_PURPOSE_AGE_VERIFICATION } }
+  }
+}

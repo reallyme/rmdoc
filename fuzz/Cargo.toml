@@ -1,0 +1,434 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[workspace]
+resolver = "3"
+members = ["."]
+
+[package]
+name = "mdoc-fuzz"
+version = "0.1.0"
+description = "Permanent input and public-point fuzz tests for the mdoc reader."
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/reallyme/rmdoc"
+publish = false
+autobins = false
+include = ["/src/**/*.rs", "/tests/**/*.rs", "/fuzz_targets/**/*.rs", "/seeds/**", "/README.md", "/Cargo.toml"]
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+buffa = { package = "reallyme-buffa", version = "^0.1.3", default-features = false, features = ["zeroize"] }
+rmdoc-proto-codec = { package = "reallyme-mdoc-reader-proto-codec", version = "^0.1.0", path = "../crates/proto-codec" }
+mdoc-trust = { package = "reallyme-mdoc-reader-trust", version = "^0.1.0", path = "../crates/mdoc-trust", features = ["native"] }
+ssi-trust = { package = "reallyme-trust-core", version = "^0.9.0", default-features = false }
+ssi-x509 = { package = "reallyme-trust-x509", version = "^0.9.0", default-features = false }
+ssi-revocation = { package = "reallyme-revocation", version = "^0.9.0", default-features = false }
+time = { version = "=0.3.55", default-features = false }
+codec-cbor = { package = "reallyme-codec-cbor", version = "^0.4.9", default-features = false }
+secrecy = "=0.10.3"
+hex-literal = "=1.1.0"
+mdoc-proximity = { package = "reallyme-mdoc-reader-proximity", version = "^0.1.0", path = "../crates/mdoc-proximity", features = ["native"] }
+ssi-mdoc = { package = "reallyme-mdoc", version = "^0.9.0", default-features = false, features = ["native"] }
+codec-base64url = { package = "reallyme-codec-base64url", version = "^0.4.9", default-features = false }
+libfuzzer-sys = "=0.4.13"
+mdoc-core = { package = "reallyme-mdoc-reader-core", version = "^0.1.0", path = "../crates/mdoc-core" }
+mdoc-mdl = { package = "reallyme-mdoc-reader-mdl", version = "^0.1.0", path = "../crates/mdoc-mdl", features = ["native"] }
+mdoc-crypto = { package = "reallyme-mdoc-reader-crypto", version = "^0.1.0", path = "../crates/mdoc-crypto", features = ["native"] }
+mdoc-verifier = { package = "reallyme-mdoc-reader-verifier", version = "^0.1.0", path = "../crates/mdoc-verifier" }
+thiserror = "=2.0.21"
+zeroize = "=1.9.2"
+
+[dev-dependencies]
+
+[[bin]]
+name = "iaca_link"
+path = "fuzz_targets/exercise_iaca_link_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "certificate_details"
+path = "fuzz_targets/exercise_certificate_details_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "document_signer_fields"
+path = "fuzz_targets/exercise_document_signer_fields_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reader_services"
+path = "fuzz_targets/exercise_reader_services_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reader_credential"
+path = "fuzz_targets/exercise_reader_credential_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ssi_mso"
+path = "fuzz_targets/exercise_ssi_mso_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reader_authentication"
+path = "fuzz_targets/exercise_reader_authentication_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "issuer_trust"
+path = "fuzz_targets/exercise_issuer_trust_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bounded_bytes"
+path = "fuzz_targets/exercise_bounded_bytes_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "base64url"
+path = "fuzz_targets/exercise_base64url_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "p256_points"
+path = "fuzz_targets/exercise_p256_points_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mac0_verify"
+path = "fuzz_targets/exercise_mac0_verify_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "digest_bytes"
+path = "fuzz_targets/exercise_digest_bytes_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "version_text"
+path = "fuzz_targets/exercise_version_text_tests.rs"
+test = false
+doc = false
+bench = false
+
+
+[[bin]]
+name = "request_selection"
+path = "fuzz_targets/exercise_request_selection_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "request_plan"
+path = "fuzz_targets/exercise_request_plan_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "element_alternatives"
+path = "fuzz_targets/exercise_element_alternatives_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tag24_bytes"
+path = "fuzz_targets/exercise_tag24_bytes_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "issuer_items"
+path = "fuzz_targets/exercise_issuer_items_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "session_wire"
+path = "fuzz_targets/exercise_session_wire_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "handover"
+path = "fuzz_targets/exercise_handover_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "issuer_namespaces"
+path = "fuzz_targets/exercise_issuer_namespaces_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "device_namespaces"
+path = "fuzz_targets/exercise_device_namespaces_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "key_authorizations"
+path = "fuzz_targets/exercise_key_authorizations_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "value_digests"
+path = "fuzz_targets/exercise_value_digests_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "issuer_integrity"
+path = "fuzz_targets/exercise_issuer_integrity_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "device_key_info"
+path = "fuzz_targets/exercise_device_key_info_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mso"
+path = "fuzz_targets/exercise_mso_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "response_errors"
+path = "fuzz_targets/exercise_response_errors_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "device_response"
+path = "fuzz_targets/exercise_device_response_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "retrieval_methods"
+path = "fuzz_targets/exercise_retrieval_methods_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "device_engagement"
+path = "fuzz_targets/exercise_device_engagement_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "session_setup"
+path = "fuzz_targets/exercise_session_setup_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ssi_input"
+path = "fuzz_targets/exercise_ssi_input_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mdl_attributes"
+path = "fuzz_targets/exercise_mdl_attributes_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mdl_regional"
+path = "fuzz_targets/exercise_mdl_regional_tests.rs"
+test = false
+doc = false
+bench = false
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+wildcard_imports = "deny"
+missing_errors_doc = "deny"
+
+[[bin]]
+name = "mdl_policy"
+path = "fuzz_targets/exercise_mdl_policy_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "device_authentication"
+path = "fuzz_targets/exercise_device_authentication_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reader_cipher"
+path = "fuzz_targets/exercise_reader_cipher_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reader_session"
+path = "fuzz_targets/exercise_reader_session_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "proximity_nfc"
+path = "fuzz_targets/exercise_proximity_nfc_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ble_plan"
+path = "fuzz_targets/exercise_ble_plan_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "transport_selection"
+path = "fuzz_targets/exercise_transport_selection_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mdoc_exchange"
+path = "fuzz_targets/exercise_mdoc_exchange_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "issuer_certificate"
+path = "fuzz_targets/exercise_issuer_certificate_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "request_information"
+path = "fuzz_targets/exercise_request_information_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "disclosure_match"
+path = "fuzz_targets/exercise_disclosure_match_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "request_coverage"
+path = "fuzz_targets/exercise_request_coverage_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mdl_age_binding"
+path = "fuzz_targets/exercise_mdl_age_binding_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "authenticated_coverage"
+path = "fuzz_targets/exercise_authenticated_coverage_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "batch_acceptance"
+path = "fuzz_targets/exercise_batch_acceptance_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sdk_batch"
+path = "fuzz_targets/exercise_sdk_batch_tests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "deployment_trust"
+path = "fuzz_targets/exercise_deployment_tests.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "reallyme-mdoc-reader-core"
+version = "0.1.0"
+description = "Bounded ISO/IEC 18013-5 mdoc models and CBOR parsing for mobile document readers."
+keywords = ["mdoc", "iso-18013-5", "cbor", "parsing"]
+categories = ["encoding", "parsing"]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = true
+include = ["/src/**/*.rs", "/Cargo.toml", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[lib]
+name = "mdoc_core"
+
+[dependencies]
+codec-base64url.workspace = true
+codec-cbor.workspace = true
+crypto-constant-time.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+static_assertions.workspace = true
+
+[lints]
+workspace = true

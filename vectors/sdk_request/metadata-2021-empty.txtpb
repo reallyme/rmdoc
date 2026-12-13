@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 ReallyMe Technologies Limited
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+profile: REQUEST_PROFILE_ISO_2021
+documents {
+  document_type: "example.id"
+  namespaces {
+    namespace: "org.example"
+    elements {
+      identifier: "age_over_18"
+      retention: RETENTION_INTENT_TRANSACTION_ONLY
+    }
+  }
+  information {}
+}
