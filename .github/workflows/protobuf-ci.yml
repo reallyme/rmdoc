@@ -16,7 +16,7 @@ env:
   CARGO_BUILD_JOBS: "2"
 jobs:
   protobuf:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       verified_sha: ${{ steps.verified.outputs.sha }}
     steps:
@@ -28,9 +28,12 @@ jobs:
       - name: Install Rust
         run: rustup toolchain install 1.100.1 --profile minimal
       - name: Setup Buf
-        uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99
+        uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
         with:
           version: "1.76.0"
+          checksum: a5207dc47826c273d84ce310b803e802c44d5de7d00e999ab3f240905696a0b8
+          github_token: ${{ github.token }}
+          setup_only: true
       - name: Install ReallyMe Buffa generator
         run: cargo install reallyme-protoc-gen-buffa --version "=$BUFFA_VERSION" --locked
       - name: Install nextest

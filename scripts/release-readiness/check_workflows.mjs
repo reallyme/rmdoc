@@ -60,7 +60,7 @@ export function checkWorkflows(context, requestSchema) {
       { job: PROTOBUF_VERIFICATION.job, name: PROTOBUF_VERIFICATION.step, run: PROTOBUF_VERIFICATION.run },
     ],
     usesSteps: [
-      { job: "protobuf", name: "Setup Buf", action: "bufbuild/buf-setup-action" },
+      { job: "protobuf", name: "Setup Buf", action: "bufbuild/buf-action" },
     ],
   });
   context.assertWorkflowPolicy({
