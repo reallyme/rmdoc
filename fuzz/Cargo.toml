@@ -39,7 +39,7 @@ mdoc-core = { package = "reallyme-mdoc-reader-core", version = "^0.1.0", path = 
 mdoc-mdl = { package = "reallyme-mdoc-reader-mdl", version = "^0.1.0", path = "../crates/mdoc-mdl", features = ["native"] }
 mdoc-crypto = { package = "reallyme-mdoc-reader-crypto", version = "^0.1.0", path = "../crates/mdoc-crypto", features = ["native"] }
 mdoc-verifier = { package = "reallyme-mdoc-reader-verifier", version = "^0.1.0", path = "../crates/mdoc-verifier" }
-thiserror = "=2.0.21"
+thiserror = "=2.0.24"
 zeroize = "=1.9.2"
 
 [dev-dependencies]
